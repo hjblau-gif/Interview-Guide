@@ -1,0 +1,1401 @@
+<!--
+  Interview Panel Guide Builder — Open Source Template
+
+  QUICK START:
+  1. Open this file in a text editor
+  2. Find the CONFIG section in the JavaScript (search for "CUSTOMISATION")
+  3. Update company name, colours, job levels, and business unit names
+  4. Update the MATRIX array to match your interview process
+  5. Update the QB (question bank) with your organisation's questions
+  6. Save and open in a browser — or host on GitHub Pages / any web server
+
+  No installation, no dependencies, no build step required.
+  Single HTML file — works offline.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Panel Guide Builder</title>
+<style>
+:root { --primary: #2563EB; --accent: #2563EB; --dark: #0F172A; --white: #fff; --bg: #f4f6f8; --text: #333; }
+*{box-sizing:border-box;}
+body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;margin:0;padding:0;color:var(--text);background:var(--bg);}
+
+/* HEADER */
+header{background:var(--primary);color:#fff;padding:18px 36px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--accent);transition:all .4s;}
+.h-title{margin:0;font-size:20px;font-weight:700;color:#fff;}
+.h-sub{font-size:13px;opacity:.85;margin-top:3px;color:#fff;}
+/* Logo placeholder — replace this element with an <img> tag pointing to your logo */
+.logo-area{display:flex;align-items:center;}
+.logo-placeholder{font-size:22px;font-weight:900;color:#fff;letter-spacing:2px;padding:6px 14px;border:2px solid rgba(255,255,255,0.5);border-radius:6px;opacity:0.9;}
+
+/* STEPPER */
+.stepper{display:flex;justify-content:center;padding:22px 20px 0;gap:0;}
+.step-wrap{display:flex;flex-direction:column;align-items:center;}
+.sc{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border:2px solid #ddd;background:#fff;color:#bbb;transition:all .3s;}
+.sc.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+.sc.done{background:#4caf50;border-color:#4caf50;color:#fff;}
+.sl{font-size:11px;color:#bbb;margin-top:5px;font-weight:600;text-align:center;}
+.sl.active{color:var(--primary);}
+.conn{width:55px;height:2px;background:#ddd;margin-top:-5px;}
+.conn.done{background:#4caf50;}
+
+/* CONTAINER */
+.container{max-width:920px;margin:22px auto 50px;padding:0 18px;}
+.card{background:#fff;border-radius:10px;padding:32px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:18px;}
+.card-title{font-size:17px;font-weight:700;color:var(--primary);margin:0 0 18px;padding-bottom:11px;border-bottom:2px solid var(--bg);}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:16px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.fg.full{grid-column:1/-1;}
+label.lbl{font-size:11px;font-weight:700;text-transform:uppercase;color:#777;letter-spacing:.4px;}
+input[type=text],input[type=date],select,textarea{padding:10px 13px;border:1.5px solid #ddd;border-radius:6px;font-size:14px;font-family:inherit;background:#fafafa;transition:border .2s;width:100%;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);background:#fff;}
+
+/* BRAND TOGGLE */
+.brand-wrap{display:flex;gap:10px;}
+.bbtn{flex:1;padding:13px;border:2px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;font-weight:700;font-size:14px;color:#999;transition:all .2s;text-align:center;}
+.bbtn.unit-a-active{border-color:var(--primary);background:#edf3ff;color:var(--primary);}
+.bbtn.unit-b-active{border-color:var(--dark);background:#f0f1f3;color:var(--dark);}
+
+/* ROLE TYPE */
+.rtype-wrap{display:flex;gap:10px;}
+.rbtn{flex:1;padding:11px;border:2px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;font-weight:600;font-size:13px;color:#999;transition:all .2s;text-align:center;}
+.rbtn.active{border-color:var(--primary);background:#edf3ff;color:var(--primary);}
+
+/* BUTTONS */
+.btn{padding:11px 26px;border:none;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit;}
+.btn-p{background:var(--primary);color:#fff;}
+.btn-p:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.btn-s{background:#fff;color:#555;border:1.5px solid #ddd;}
+.btn-s:hover{background:#f5f5f5;}
+.btn-del{background:#fee;color:#c00;border:1px solid #fcc;font-size:12px;padding:5px 9px;border-radius:4px;cursor:pointer;font-family:inherit;}
+.btn-del:hover{background:#fcc;}
+.btn-add{background:#f0f8e8;color:#2e7d32;border:1.5px dashed #7cb342;font-size:13px;padding:9px 16px;border-radius:6px;width:100%;margin-top:10px;cursor:pointer;font-weight:600;font-family:inherit;}
+.btn-add:hover{background:#e8f5e9;}
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid #eee;}
+
+/* PANEL TABLE */
+.ptable{width:100%;border-collapse:collapse;margin-top:6px;}
+.ptable th{font-size:11px;text-transform:uppercase;color:#aaa;font-weight:700;padding:7px 10px;text-align:left;border-bottom:2px solid #eee;}
+.ptable td{padding:9px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
+.ptable tr:last-child td{border-bottom:none;}
+.ptable input{font-size:13px;padding:7px 9px;}
+.fbadge{font-size:11px;background:#eef4f8;color:#555;padding:3px 7px;border-radius:4px;display:inline-block;line-height:1.5;}
+.fbadge.rec{background:#fff3e0;color:#e65100;}
+.pnum{font-size:12px;color:#bbb;font-weight:700;text-align:center;}
+
+/* WARNING */
+.warn{background:#fff3cd;border:1px solid #ffc107;border-left:4px solid #ffc107;border-radius:6px;padding:13px 16px;margin:14px 0;font-size:13px;display:none;gap:9px;align-items:flex-start;}
+.warn.on{display:flex;}
+
+/* QUESTION ASSIGNMENT */
+.itabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;}
+.itab{padding:8px 16px;border-radius:18px;border:1.5px solid #ddd;background:#fff;cursor:pointer;font-size:12px;font-weight:700;color:#777;transition:all .2s;}
+.itab.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+.itab.rec-tab.active{background:#e65100;border-color:#e65100;}
+.ipanel{display:none;}
+.ipanel.active{display:block;}
+.iheader{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid var(--bg);flex-wrap:wrap;}
+.irtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 9px;border-radius:4px;background:#eef4f8;color:var(--primary);}
+.irtag.rec{background:#fff3e0;color:#e65100;}
+.bbi-badge{font-size:12px;color:#666;background:#f5f5f5;padding:5px 11px;border-radius:16px;}
+.bbi-badge.met{color:#2e7d32;background:#e8f5e9;}
+
+/* KNOCKOUT */
+.ko-section{background:#fff8f0;border:1px solid #ffe0b2;border-radius:8px;padding:18px;margin-bottom:18px;}
+.ko-section h4{margin:0 0 12px;color:#e65100;font-size:13px;text-transform:uppercase;letter-spacing:.5px;}
+.ko-item{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px;}
+.ko-item input[type=checkbox]{transform:scale(1.2);accent-color:#e65100;flex-shrink:0;margin-top:2px;}
+.ko-item label{font-size:13px;color:#444;cursor:pointer;line-height:1.4;}
+.ko-add{display:flex;gap:7px;margin-top:12px;}
+.ko-add input{flex:1;}
+.ko-custom-item{display:flex;align-items:flex-start;gap:9px;margin-top:7px;padding:6px 8px;background:#fff;border-radius:4px;border:1px solid #ffe0b2;}
+
+/* QUESTION BANK */
+.qcat{border:1px solid #eee;border-radius:6px;margin-bottom:7px;overflow:hidden;}
+.qcat-hdr{padding:11px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#fafafa;font-weight:700;font-size:13px;color:var(--primary);}
+.qcat-hdr:hover{background:#f0f4f8;}
+.qcat-body{display:none;padding:8px;background:#fff;border-top:1px solid #eee;}
+.qcat-body.open{display:block;}
+.qq{display:flex;align-items:flex-start;gap:9px;padding:7px;border-radius:4px;margin-bottom:3px;}
+.qq:hover{background:#f8f8f8;}
+.qq input[type=checkbox]{margin-top:2px;transform:scale(1.15);accent-color:var(--primary);flex-shrink:0;}
+.qq label{font-size:13px;color:#444;cursor:pointer;line-height:1.45;}
+.freeform-sec{margin-top:18px;}
+.freeform-sec h4{font-size:12px;font-weight:700;text-transform:uppercase;color:#aaa;margin:0 0 7px;letter-spacing:.4px;}
+.freeform-sec textarea{height:90px;font-size:13px;}
+
+/* BRIEF */
+.brief-cover{text-align:center;padding:36px 20px;border-bottom:3px solid var(--primary);margin-bottom:28px;}
+.brief-cover h2{font-size:24px;margin:0 0 7px;color:var(--primary);}
+.brief-meta{font-size:14px;color:#777;margin:5px 0;}
+.conf-badge{display:inline-block;background:#fee;color:#c00;font-size:10px;font-weight:700;padding:3px 9px;border-radius:3px;margin-top:10px;letter-spacing:1px;text-transform:uppercase;}
+.p-overview{width:100%;border-collapse:collapse;margin:16px 0;}
+.p-overview th{background:var(--primary);color:#fff;padding:9px 12px;text-align:left;font-size:12px;}
+.p-overview td{padding:9px 12px;border-bottom:1px solid #eee;font-size:13px;}
+.p-overview tr:last-child td{border-bottom:none;}
+.bsection{border:1px solid #e0e0e0;border-left:5px solid var(--primary);border-radius:6px;padding:22px;margin-bottom:20px;page-break-inside:avoid;}
+.bsection.rec-sec{border-left-color:#e65100;}
+.bsec-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid #eee;}
+.bname{font-size:17px;font-weight:700;margin:0;}
+.brole{font-size:12px;color:#999;margin-top:2px;}
+.bfreeform{background:#fffde7;border:1px solid #fff9c4;border-radius:6px;padding:13px;margin-top:8px;}
+.bfreeform h5{margin:0 0 5px;font-size:11px;text-transform:uppercase;color:#aaa;}
+.bfreeform p{margin:0;font-size:13px;color:#444;white-space:pre-wrap;}
+.ns-warn{background:#fff3cd;border:2px solid #ffc107;border-radius:8px;padding:14px 18px;margin:18px 0;display:flex;gap:10px;}
+.summary-sec{background:#f0f4f8;padding:26px;border-radius:10px;margin-top:28px;}
+.summary-sec h3{color:var(--primary);margin-top:0;}
+.email-box{background:#f9f9f9;border:1.5px solid #ddd;border-radius:6px;padding:16px;margin-top:14px;font-family:'Courier New',monospace;font-size:12px;white-space:pre-wrap;color:#333;max-height:280px;overflow-y:auto;}
+
+/* TAKEN TAG */
+.taken-tag{font-size:11px;color:#e65100;font-weight:600;}
+/* MODAL */
+#warn-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;}
+.modal-box{background:#fff;border-radius:10px;padding:28px;max-width:460px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.modal-box h3{margin:0 0 16px;font-size:17px;}
+.modal-note{font-size:13px;color:#888;margin:14px 0 0;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+/* PRINT */
+@media print{
+  header{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:var(--primary)!important;}
+  .stepper,.actions,#step-setup,#step-panel,#step-questions,.brief-actions,h3.email-head{display:none!important;}
+  #step-brief{display:block!important;}
+  .card{box-shadow:none;}
+  .bsection{break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<header id="main-header">
+  <div>
+    <div class="h-title" id="h-title">Interview Panel Guide Builder</div>
+    <div class="h-sub" id="h-sub">Talent Acquisition</div>
+  </div>
+  <div class="logo-area">
+    <!-- LOGO: Replace the div below with an <img> tag, e.g.:
+         <img src="logo.png" alt="Company Logo" style="height:42px;width:auto;">
+         Or use an SVG inline. The placeholder shows your company name from CONFIG. -->
+    <div class="logo-placeholder" id="logo-placeholder">YOUR CO</div>
+  </div>
+</header>
+
+<div class="stepper" id="stepper">
+  <div class="step-wrap"><div class="sc active" id="sc1">1</div><div class="sl active" id="sl1">Setup</div></div>
+  <div class="conn" id="cn1"></div>
+  <div class="step-wrap"><div class="sc" id="sc2">2</div><div class="sl" id="sl2">Panel</div></div>
+  <div class="conn" id="cn2"></div>
+  <div class="step-wrap"><div class="sc" id="sc3">3</div><div class="sl" id="sl3">Questions</div></div>
+  <div class="conn" id="cn3"></div>
+  <div class="step-wrap"><div class="sc" id="sc4">4</div><div class="sl" id="sl4">Brief</div></div>
+</div>
+
+<div class="container">
+
+  <!-- STEP 1: SETUP -->
+  <div id="step-setup">
+    <div class="card">
+      <div class="card-title">Process Setup</div>
+      <div class="form-grid">
+        <div class="fg full">
+          <label class="lbl">Business Unit</label>
+          <div class="brand-wrap">
+            <button class="bbtn unit-a-active" id="bbtn-a" onclick="setBrand('unitA')"></button>
+            <button class="bbtn" id="bbtn-b" onclick="setBrand('unitB')"></button>
+          </div>
+        </div>
+        <div class="fg full">
+          <label class="lbl">Role Type</label>
+          <div class="rtype-wrap">
+            <button class="rbtn active" id="rbtn-office" onclick="setRoleType('office',this)">Non-Frontline / Office</button>
+            <button class="rbtn" id="rbtn-frontline" onclick="setRoleType('frontline',this)">Frontline / Operational</button>
+          </div>
+        </div>
+        <div class="fg full">
+          <label class="lbl">Role Level</label>
+          <div class="rtype-wrap">
+            <button class="rbtn" id="mbtn-ic" onclick="setMgrType('ic',this)">Individual Contributor</button>
+            <button class="rbtn active" id="mbtn-mgr" onclick="setMgrType('manager',this)">People Manager</button>
+          </div>
+          <div style="font-size:11px;color:#bbb;margin-top:5px" id="mgr-hint">Leadership questions will be included in the question bank.</div>
+        </div>
+        <div class="fg">
+          <label class="lbl">Job Level</label>
+          <select id="s-jl">
+            <option value="">Select level...</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="lbl">Role Title</label>
+          <input type="text" id="s-role" placeholder="e.g. Operations Manager">
+        </div>
+        <div class="fg">
+          <label class="lbl">Function / Business Area</label>
+          <input type="text" id="s-func" placeholder="e.g. Finance">
+        </div>
+      </div>
+      <div class="actions">
+        <span style="font-size:12px;color:#bbb">Job Level and Role Title required</span>
+        <button class="btn btn-p" onclick="goToPanel()">Build Panel &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: PANEL BUILDER -->
+  <div id="step-panel" style="display:none">
+    <div class="card">
+      <div class="card-title" id="panel-title">Interview Panel</div>
+      <div class="warn" id="warn-panel">
+        <span style="font-size:18px;flex-shrink:0">&#9888;&#65039;</span>
+        <div><strong>Non-standard panel.</strong> <span id="warn-text"></span> <span style="color:#856404">This will be flagged in the brief and email.</span></div>
+      </div>
+      <table class="ptable">
+        <thead><tr><th style="width:32px">#</th><th>Role</th><th>Name</th><th>Focus Area</th><th style="width:50px"></th></tr></thead>
+        <tbody id="panel-body"></tbody>
+      </table>
+      <button class="btn-add" onclick="addRow()">+ Add Interviewer</button>
+      <div class="actions">
+        <button class="btn btn-s" onclick="goToStep(1)">&larr; Back</button>
+        <button class="btn btn-p" onclick="goToQuestions()">Continue to Questions &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: QUESTION ASSIGNMENT -->
+  <div id="step-questions" style="display:none">
+    <div class="card">
+      <div class="card-title">Assign Questions to Panel</div>
+      <p style="color:#888;font-size:13px;margin-top:-8px;margin-bottom:18px">Select questions for each panel member, or add free-form instructions. Recruiter section includes knockout screening prompts.</p>
+      <div class="itabs" id="itabs"></div>
+      <div id="ipanels"></div>
+      <div class="actions">
+        <button class="btn btn-s" onclick="goToStep(2)">&larr; Back</button>
+        <button class="btn btn-p" style="background:#2e7d32" onclick="generateBrief()">Generate Panel Brief &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: BRIEF -->
+  <div id="step-brief" style="display:none">
+    <div class="card">
+      <div class="brief-cover">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#aaa;margin-bottom:7px" id="b-brand"></div>
+        <h2 id="b-role"></h2>
+        <div class="brief-meta" id="b-cand"></div>
+        <div class="brief-meta" id="b-date"></div>
+        <div class="brief-meta" id="b-func"></div>
+        <div class="conf-badge">Confidential &mdash; Internal Use Only</div>
+      </div>
+      <div class="ns-warn" id="b-ns-warn" style="display:none">
+        <span style="font-size:20px">&#9888;&#65039;</span>
+        <div><strong>Non-standard panel composition.</strong> <span id="b-ns-text"></span></div>
+      </div>
+      <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#888">Panel Overview</h3>
+      <table class="p-overview" id="b-overview"></table>
+
+      <!-- BBI / STARR GUIDANCE -->
+      <div style="background:#f0f7fb;border:1px solid #c8e2ef;border-left:5px solid var(--primary);border-radius:8px;padding:22px 24px;margin:24px 0;page-break-inside:avoid">
+        <h3 style="margin:0 0 14px;font-size:15px;color:var(--primary)">Interviewing Best Practice — Behavioural-Based Interviewing (BBI)</h3>
+        <p style="font-size:13px;color:#444;margin:0 0 12px;line-height:1.6">Research shows that <strong>structured BBI is one of the most effective techniques</strong> for assessing role requirements. The underlying principle is that <em>the best predictor of future performance is past performance</em>. Interviewers should explore past situations and ask candidates for concrete examples of the desired competencies and behaviours.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px">
+          <div style="background:white;border-radius:6px;padding:14px;border:1px solid #dce8f0">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--primary);margin-bottom:8px;letter-spacing:.5px">The STARR Model</div>
+            <div style="font-size:13px;color:#333;line-height:1.8">
+              <strong>S</strong>ituation — <span style="color:#666">Set the scene</span><br>
+              <strong>T</strong>ask — <span style="color:#666">What was required of them?</span><br>
+              <strong>A</strong>ction — <span style="color:#666">What did they specifically do?</span><br>
+              <strong>R</strong>esult — <span style="color:#666">What was the outcome?</span><br>
+              <strong>R</strong>eflection — <span style="color:#666">What did they learn?</span>
+            </div>
+          </div>
+          <div style="background:white;border-radius:6px;padding:14px;border:1px solid #dce8f0">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--primary);margin-bottom:8px;letter-spacing:.5px">Key Reminders</div>
+            <ul style="font-size:13px;color:#444;margin:0;padding-left:16px;line-height:1.8">
+              <li>Ask <strong>open-ended questions</strong> — avoid yes/no answers</li>
+              <li>Use <strong>probing questions</strong> to get the full picture</li>
+              <li>Aim to explore <strong>2–4 competencies</strong> per interview</li>
+              <li>Ask the <strong>same questions</strong> to all candidates to reduce bias</li>
+              <li>Take notes during the interview — do not rely on memory</li>
+              <li>Each panel member covers <strong>different competencies</strong> — avoid duplication</li>
+            </ul>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#888;font-style:italic">Example probes: "Tell me more about your specific role in that…" / "What would you do differently now?" / "How did others respond?"</div>
+      </div>
+
+      <div id="b-sections"></div>
+      <div style="margin-top:24px;padding-top:18px;border-top:1px solid #eee">
+        <h3 class="email-head" style="font-size:13px;font-weight:700;color:#444;margin-bottom:6px">Send to Panel</h3>
+        <p style="font-size:13px;color:#888;margin:0 0 14px">Browsers cannot attach files to emails automatically. Follow the two steps below:</p>
+        <div style="display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin-bottom:20px">
+          <div style="flex:1;min-width:200px;border:1.5px solid var(--primary);border-radius:8px;padding:16px">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--primary);margin-bottom:6px">Step 1</div>
+            <div style="font-size:14px;font-weight:600;margin-bottom:10px">Save the guide as a PDF</div>
+            <button class="btn btn-p" style="width:100%" onclick="printBrief()">&#128438; Save as PDF / Print</button>
+          </div>
+          <div style="display:flex;align-items:center;font-size:20px;color:#ccc;font-weight:300">&rarr;</div>
+          <div style="flex:1;min-width:200px;border:1.5px solid #ddd;border-radius:8px;padding:16px">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#888;margin-bottom:6px">Step 2</div>
+            <div style="font-size:14px;font-weight:600;margin-bottom:4px">Open email draft</div>
+            <div style="font-size:12px;color:#aaa;margin-bottom:10px">Subject &amp; body pre-filled &mdash; attach the PDF you just saved</div>
+            <button class="btn btn-p" style="width:100%;background:#0078d4" onclick="openOutlook()">&#9993; Open in Email Client</button>
+          </div>
+        </div>
+        <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:10px 14px;font-size:12px;color:#795548;margin-bottom:16px">
+          &#128206; <strong>Reminder:</strong> After clicking "Open in Email Client", attach the PDF you saved in Step 1 before sending.
+        </div>
+        <details style="margin-top:4px">
+          <summary style="font-size:12px;color:#aaa;cursor:pointer;font-weight:600;user-select:none">Preview email content</summary>
+          <div class="email-box" id="email-box" style="margin-top:10px"></div>
+        </details>
+      </div>
+      <div class="brief-actions" style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #eee">
+        <button class="btn btn-s" onclick="goToStep(3)">&larr; Edit Questions</button>
+        <button class="btn btn-s" onclick="resetTool()">Start Over</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- WARNING MODAL -->
+<div id="warn-modal">
+  <div class="modal-box">
+    <h3 id="modal-title">Incomplete Question Assignment</h3>
+    <div id="modal-body"></div>
+    <p class="modal-note" id="modal-footer-note"></p>
+    <div class="modal-actions">
+      <button class="btn btn-s" onclick="closeModal()">&#8592; Go Back</button>
+      <button class="btn btn-p" id="modal-proceed" onclick="proceedAnyway()">Proceed Anyway</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║         CUSTOMISATION — Edit this section for your company          ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+const CONFIG = {
+  company:  'Your Company',        // Company name shown in header and documents
+  tagline:  'Talent Acquisition',  // Sub-heading in header
+
+  // Two business units, brands, or divisions.
+  // Set both to the same values if you only have one.
+  unitA: { name: 'Division A', color: '#2563EB', short: 'Div A' },
+  unitB: { name: 'Division B', color: '#0F172A', short: 'Div B' },
+
+  // Job levels — edit labels to match your grading system
+  // The MATRIX array below must have one entry per level, in the same order
+  jobLevels: ['Junior','Mid-Level','Senior','Team Lead','Manager','Senior Manager','Director+'],
+
+  // Index (0-based) above which Individual Contributors also see leadership questions
+  // e.g. 4 = "Manager" level — ICs at Manager level or above see leadership questions
+  leadershipThresholdIndex: 4,
+};
+
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  MATRIX — Interview panel composition per job level                 ║
+// ║  One entry per level, in the same order as CONFIG.jobLevels         ║
+// ║  Fields: role, focus, bbiTarget (recommended BBI Qs), isRecruiter   ║
+// ║  Optional: optional:true marks an interviewer as optional           ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+const MATRIX = [
+  // Junior (index 0)
+  { total: 1, panel: [
+    { role: 'Hiring Manager', focus: 'Role fit, skills and motivation', bbiTarget: 2, isRecruiter: false },
+  ]},
+  // Mid-Level (index 1)
+  { total: 2, panel: [
+    { role: 'Recruiter', focus: 'Screening — knockout criteria, skills, availability', bbiTarget: 0, isRecruiter: true },
+    { role: 'Hiring Manager', focus: '2x Values/Behaviour (BBI), role fit and technical', bbiTarget: 2, isRecruiter: false },
+  ]},
+  // Senior (index 2)
+  { total: 3, panel: [
+    { role: 'Recruiter', focus: 'Screening — knockout criteria, skills, availability', bbiTarget: 0, isRecruiter: true },
+    { role: 'Hiring Manager', focus: '2x Values/Behaviour (BBI), role fit and technical', bbiTarget: 2, isRecruiter: false },
+    { role: 'People / HR Partner', focus: '2x Values/Behaviour (BBI)', bbiTarget: 2, isRecruiter: false },
+  ]},
+  // Team Lead (index 3)
+  { total: 4, panel: [
+    { role: 'Recruiter', focus: 'Screening — knockout criteria, skills, availability', bbiTarget: 0, isRecruiter: true },
+    { role: 'Hiring Manager', focus: '2x Values/Behaviour (BBI), functional fit', bbiTarget: 2, isRecruiter: false },
+    { role: 'People / HR Partner', focus: '3x Values/Behaviour (BBI)', bbiTarget: 3, isRecruiter: false },
+    { role: 'Peer / Senior Colleague', focus: '2x Values/Behaviour (BBI), organisational fit', bbiTarget: 2, isRecruiter: false },
+  ]},
+  // Manager (index 4)
+  { total: 5, panel: [
+    { role: 'Recruiter', focus: 'Screening — knockout criteria, skills, availability', bbiTarget: 0, isRecruiter: true },
+    { role: 'Hiring Manager', focus: '2x BBI, functional and leadership fit', bbiTarget: 2, isRecruiter: false },
+    { role: 'HR Business Partner', focus: '3x BBI', bbiTarget: 3, isRecruiter: false },
+    { role: 'Business Stakeholder (Peer)', focus: '2x BBI, functional questions', bbiTarget: 2, isRecruiter: false },
+    { role: 'Skip-Level Manager', focus: '2x BBI, strategic fit', bbiTarget: 2, isRecruiter: false },
+  ]},
+  // Senior Manager (index 5)
+  { total: 6, panel: [
+    { role: 'Recruiter', focus: 'Screening — knockout criteria, skills, availability', bbiTarget: 0, isRecruiter: true },
+    { role: 'Hiring Manager', focus: '3x BBI, functional and leadership fit', bbiTarget: 3, isRecruiter: false },
+    { role: 'HR Business Partner', focus: '3x BBI', bbiTarget: 3, isRecruiter: false },
+    { role: 'Business Stakeholder (Peer)', focus: '2x BBI, functional questions', bbiTarget: 2, isRecruiter: false },
+    { role: 'Business Stakeholder (Stakeholder)', focus: '2x BBI, strategic alignment', bbiTarget: 2, isRecruiter: false },
+    { role: 'Senior Leader (Optional)', focus: '2x BBI, cultural and strategic fit', bbiTarget: 2, isRecruiter: false, optional: true },
+  ]},
+  // Director+ (index 6)
+  { total: 6, panel: [
+    { role: 'Recruiter / Executive Search', focus: 'Screening — executive fit, remuneration, availability', bbiTarget: 0, isRecruiter: true },
+    { role: 'Hiring Manager', focus: '3x BBI, strategic and functional fit', bbiTarget: 3, isRecruiter: false },
+    { role: 'HR / People Director', focus: '3x BBI, leadership and culture', bbiTarget: 3, isRecruiter: false },
+    { role: 'Board / ELT Member', focus: '2x BBI, strategic vision', bbiTarget: 2, isRecruiter: false },
+    { role: 'Business Stakeholder (Peer)', focus: '2x BBI, cross-functional fit', bbiTarget: 2, isRecruiter: false },
+    { role: 'CEO / Chair (Optional)', focus: '2x BBI, strategic and cultural fit', bbiTarget: 2, isRecruiter: false, optional: true },
+  ]},
+];
+
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  QB — Question Bank                                                 ║
+// ║  Each question: { cat, text } or { cat, sub, text }                 ║
+// ║  cat  = category group header                                       ║
+// ║  sub  = competency name (used for competency guide lookup)          ║
+// ║  text = the question itself                                         ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+const QB = {
+
+  // ── UNIT A: OFFICE / NON-FRONTLINE ────────────────────────────────────
+  unitA_office: [
+    // Integrity
+    { cat: 'Integrity', sub: 'Integrity',
+      text: 'Tell me about a time when you had to make a decision that required you to be completely honest, even though it was difficult or uncomfortable.' },
+    { cat: 'Integrity', sub: 'Integrity',
+      text: 'Describe a situation where you witnessed behaviour that did not align with the organisation\'s values. What did you do, and what was the result?' },
+    { cat: 'Integrity', sub: 'Integrity',
+      text: 'Tell me about a time you made a significant mistake at work. How did you handle it, and what did you learn?' },
+    { cat: 'Integrity', sub: 'Integrity',
+      text: 'Give an example of when you were pressured to compromise your standards or principles. How did you respond?' },
+
+    // Customer Focus
+    { cat: 'Customer Focus', sub: 'Customer Focus',
+      text: 'Tell me about a time you went above and beyond to deliver for a customer — internal or external. What drove you to do that?' },
+    { cat: 'Customer Focus', sub: 'Customer Focus',
+      text: 'Describe a situation where you proactively identified an unmet customer need before being asked. What did you do?' },
+    { cat: 'Customer Focus', sub: 'Customer Focus',
+      text: 'Tell me about your most challenging customer interaction. How did you handle it, and what was the outcome?' },
+    { cat: 'Customer Focus', sub: 'Customer Focus',
+      text: 'Give an example of a time you used customer feedback to change how you or your team worked. What impact did it have?' },
+
+    // Innovation & Improvement
+    { cat: 'Innovation & Improvement', sub: 'Innovation & Improvement',
+      text: 'Tell me about a time you identified a better way of doing something that others had accepted as the norm. How did you drive that change?' },
+    { cat: 'Innovation & Improvement', sub: 'Innovation & Improvement',
+      text: 'Describe a situation where you challenged the status quo. What was the risk, and what was the outcome?' },
+    { cat: 'Innovation & Improvement', sub: 'Innovation & Improvement',
+      text: 'Tell me about a creative solution you developed to solve a difficult problem. How did you arrive at it?' },
+    { cat: 'Innovation & Improvement', sub: 'Innovation & Improvement',
+      text: 'Give an example of how you encouraged new thinking or experimentation in a team or project. What did you put in place?' },
+
+    // Collaboration
+    { cat: 'Collaboration', sub: 'Collaboration',
+      text: 'Tell me about a successful cross-functional project you were part of. What was your role, and how did you contribute to the team\'s success?' },
+    { cat: 'Collaboration', sub: 'Collaboration',
+      text: 'Describe a time when you had to work with someone you found it difficult to collaborate with. How did you manage that relationship?' },
+    { cat: 'Collaboration', sub: 'Collaboration',
+      text: 'Tell me about a time you chose to put the team\'s goals ahead of your own. What was the context, and what did you do?' },
+    { cat: 'Collaboration', sub: 'Collaboration',
+      text: 'Give an example of when you had to balance competing priorities or demands from multiple stakeholders. How did you manage it?' },
+
+    // Accountability & Results
+    { cat: 'Accountability & Results', sub: 'Accountability & Results',
+      text: 'Tell me about a time you took ownership of a project or initiative that was at serious risk of failure. What did you do, and what happened?' },
+    { cat: 'Accountability & Results', sub: 'Accountability & Results',
+      text: 'Describe a situation where you delivered results under significant pressure — tight deadlines, limited resources, or competing demands.' },
+    { cat: 'Accountability & Results', sub: 'Accountability & Results',
+      text: 'Tell me about the most ambitious target you have set for yourself or your team. How did you approach it, and what was the result?' },
+    { cat: 'Accountability & Results', sub: 'Accountability & Results',
+      text: 'Give an example of how you hold yourself accountable when things don\'t go to plan. What does that look like in practice?' },
+
+    // Adaptability & Resilience
+    { cat: 'Adaptability & Resilience', sub: 'Adaptability & Resilience',
+      text: 'Tell me about a significant organisational change you experienced. How did you respond, and how did you help others navigate it?' },
+    { cat: 'Adaptability & Resilience', sub: 'Adaptability & Resilience',
+      text: 'Describe a time when your plans changed significantly at short notice. How did you adapt, and what was the outcome?' },
+    { cat: 'Adaptability & Resilience', sub: 'Adaptability & Resilience',
+      text: 'Tell me about a time you had to quickly learn something new — a skill, system, or subject — to deliver on a commitment. How did you approach it?' },
+    { cat: 'Adaptability & Resilience', sub: 'Adaptability & Resilience',
+      text: 'What has been the most challenging period in your professional life? How did you get through it, and what did it teach you?' },
+  ],
+
+  // ── UNIT B: OFFICE / NON-FRONTLINE (same as Unit A — customise as needed) ──
+  unitB_office: [
+    { cat: 'Integrity', sub: 'Integrity',
+      text: 'Tell me about a time when you had to make a decision that required you to be completely honest, even though it was difficult or uncomfortable.' },
+    { cat: 'Integrity', sub: 'Integrity',
+      text: 'Describe a situation where you witnessed behaviour that did not align with the organisation\'s values. What did you do, and what was the result?' },
+    { cat: 'Integrity', sub: 'Integrity',
+      text: 'Tell me about a time you made a significant mistake at work. How did you handle it, and what did you learn?' },
+    { cat: 'Integrity', sub: 'Integrity',
+      text: 'Give an example of when you were pressured to compromise your standards or principles. How did you respond?' },
+
+    { cat: 'Customer Focus', sub: 'Customer Focus',
+      text: 'Tell me about a time you went above and beyond to deliver for a customer — internal or external. What drove you to do that?' },
+    { cat: 'Customer Focus', sub: 'Customer Focus',
+      text: 'Describe a situation where you proactively identified an unmet customer need before being asked. What did you do?' },
+    { cat: 'Customer Focus', sub: 'Customer Focus',
+      text: 'Tell me about your most challenging customer interaction. How did you handle it, and what was the outcome?' },
+    { cat: 'Customer Focus', sub: 'Customer Focus',
+      text: 'Give an example of a time you used customer feedback to change how you or your team worked. What impact did it have?' },
+
+    { cat: 'Innovation & Improvement', sub: 'Innovation & Improvement',
+      text: 'Tell me about a time you identified a better way of doing something that others had accepted as the norm. How did you drive that change?' },
+    { cat: 'Innovation & Improvement', sub: 'Innovation & Improvement',
+      text: 'Describe a situation where you challenged the status quo. What was the risk, and what was the outcome?' },
+    { cat: 'Innovation & Improvement', sub: 'Innovation & Improvement',
+      text: 'Tell me about a creative solution you developed to solve a difficult problem. How did you arrive at it?' },
+    { cat: 'Innovation & Improvement', sub: 'Innovation & Improvement',
+      text: 'Give an example of how you encouraged new thinking or experimentation in a team or project. What did you put in place?' },
+
+    { cat: 'Collaboration', sub: 'Collaboration',
+      text: 'Tell me about a successful cross-functional project you were part of. What was your role, and how did you contribute to the team\'s success?' },
+    { cat: 'Collaboration', sub: 'Collaboration',
+      text: 'Describe a time when you had to work with someone you found it difficult to collaborate with. How did you manage that relationship?' },
+    { cat: 'Collaboration', sub: 'Collaboration',
+      text: 'Tell me about a time you chose to put the team\'s goals ahead of your own. What was the context, and what did you do?' },
+    { cat: 'Collaboration', sub: 'Collaboration',
+      text: 'Give an example of when you had to balance competing priorities or demands from multiple stakeholders. How did you manage it?' },
+
+    { cat: 'Accountability & Results', sub: 'Accountability & Results',
+      text: 'Tell me about a time you took ownership of a project or initiative that was at serious risk of failure. What did you do, and what happened?' },
+    { cat: 'Accountability & Results', sub: 'Accountability & Results',
+      text: 'Describe a situation where you delivered results under significant pressure — tight deadlines, limited resources, or competing demands.' },
+    { cat: 'Accountability & Results', sub: 'Accountability & Results',
+      text: 'Tell me about the most ambitious target you have set for yourself or your team. How did you approach it, and what was the result?' },
+    { cat: 'Accountability & Results', sub: 'Accountability & Results',
+      text: 'Give an example of how you hold yourself accountable when things don\'t go to plan. What does that look like in practice?' },
+
+    { cat: 'Adaptability & Resilience', sub: 'Adaptability & Resilience',
+      text: 'Tell me about a significant organisational change you experienced. How did you respond, and how did you help others navigate it?' },
+    { cat: 'Adaptability & Resilience', sub: 'Adaptability & Resilience',
+      text: 'Describe a time when your plans changed significantly at short notice. How did you adapt, and what was the outcome?' },
+    { cat: 'Adaptability & Resilience', sub: 'Adaptability & Resilience',
+      text: 'Tell me about a time you had to quickly learn something new — a skill, system, or subject — to deliver on a commitment. How did you approach it?' },
+    { cat: 'Adaptability & Resilience', sub: 'Adaptability & Resilience',
+      text: 'What has been the most challenging period in your professional life? How did you get through it, and what did it teach you?' },
+  ],
+
+  // ── UNIT A: FRONTLINE / OPERATIONAL ───────────────────────────────────
+  unitA_frontline: [
+    { cat: 'Safety',
+      text: 'Tell me about a time you identified a safety risk in your work environment. What did you do, and what was the result?' },
+    { cat: 'Safety',
+      text: 'What would you do if you were under pressure to meet a deadline and felt that cutting corners on safety was being suggested — directly or indirectly?' },
+
+    { cat: 'Quality & Standards',
+      text: 'Tell me about a time you caught an error or quality issue before it became a bigger problem. How did you identify it, and what action did you take?' },
+    { cat: 'Quality & Standards',
+      text: 'Describe a situation where you helped improve a process or standard in your work area. What prompted it, and what changed?' },
+
+    { cat: 'Teamwork & Reliability',
+      text: 'Tell me about a time a colleague was struggling and you stepped in to help. How did you balance that with your own responsibilities?' },
+    { cat: 'Teamwork & Reliability',
+      text: 'Describe a time when you had to adapt to an unexpected change mid-shift or mid-task. How did you respond?' },
+
+    { cat: 'Communication',
+      text: 'Give an example of a time when clear communication on your part prevented a misunderstanding or problem.' },
+    { cat: 'Communication',
+      text: 'Tell me about a time you received feedback about how you communicated something. What did you learn, and what did you change?' },
+
+    { cat: 'Initiative',
+      text: 'Tell me about a time you spotted something that needed doing and took action without being asked. What happened?' },
+    { cat: 'Initiative',
+      text: 'Describe a situation where you suggested an idea to improve how your team worked. How did you raise it, and what was the response?' },
+  ],
+
+  // ── UNIT B: FRONTLINE / OPERATIONAL (same as Unit A — customise as needed) ──
+  unitB_frontline: [
+    { cat: 'Safety',
+      text: 'Tell me about a time you identified a safety risk in your work environment. What did you do, and what was the result?' },
+    { cat: 'Safety',
+      text: 'What would you do if you were under pressure to meet a deadline and felt that cutting corners on safety was being suggested — directly or indirectly?' },
+
+    { cat: 'Quality & Standards',
+      text: 'Tell me about a time you caught an error or quality issue before it became a bigger problem. How did you identify it, and what action did you take?' },
+    { cat: 'Quality & Standards',
+      text: 'Describe a situation where you helped improve a process or standard in your work area. What prompted it, and what changed?' },
+
+    { cat: 'Teamwork & Reliability',
+      text: 'Tell me about a time a colleague was struggling and you stepped in to help. How did you balance that with your own responsibilities?' },
+    { cat: 'Teamwork & Reliability',
+      text: 'Describe a time when you had to adapt to an unexpected change mid-shift or mid-task. How did you respond?' },
+
+    { cat: 'Communication',
+      text: 'Give an example of a time when clear communication on your part prevented a misunderstanding or problem.' },
+    { cat: 'Communication',
+      text: 'Tell me about a time you received feedback about how you communicated something. What did you learn, and what did you change?' },
+
+    { cat: 'Initiative',
+      text: 'Tell me about a time you spotted something that needed doing and took action without being asked. What happened?' },
+    { cat: 'Initiative',
+      text: 'Describe a situation where you suggested an idea to improve how your team worked. How did you raise it, and what was the response?' },
+  ],
+
+  // ── LEADERSHIP QUESTIONS (shown for managers and senior ICs) ──────────
+  leadership: [
+    // Developing Others
+    { cat: 'Developing Others', sub: 'Developing Others',
+      text: 'Tell me about a team member you actively invested in developing. What did you do, and how did they grow?' },
+    { cat: 'Developing Others', sub: 'Developing Others',
+      text: 'Describe a time when you had to coach someone through a problem rather than solve it for them. How did you approach it?' },
+    { cat: 'Developing Others', sub: 'Developing Others',
+      text: 'Tell me about a time you identified high potential in someone who might have been overlooked. What did you do to recognise and invest in them?' },
+    { cat: 'Developing Others', sub: 'Developing Others',
+      text: 'Give an example of when you had to deliver difficult feedback to someone. How did you prepare, and what was the outcome?' },
+
+    // Driving Performance
+    { cat: 'Driving Performance', sub: 'Driving Performance',
+      text: 'Tell me about a time you had to turn around an underperforming team member or function. What steps did you take, and what happened?' },
+    { cat: 'Driving Performance', sub: 'Driving Performance',
+      text: 'Describe how you have built a high-performance culture within a team you led. What specifically did you do, and what evidence showed it was working?' },
+    { cat: 'Driving Performance', sub: 'Driving Performance',
+      text: 'Give an example of how you hold your team accountable for results without micromanaging. What does that look like in practice?' },
+
+    // Strategic Thinking
+    { cat: 'Strategic Thinking', sub: 'Strategic Thinking',
+      text: 'Tell me about a time you spotted a significant opportunity or risk that others had missed. How did you surface it, and what happened?' },
+    { cat: 'Strategic Thinking', sub: 'Strategic Thinking',
+      text: 'Describe a situation where you had to balance short-term delivery pressures with longer-term strategic goals. How did you navigate that?' },
+    { cat: 'Strategic Thinking', sub: 'Strategic Thinking',
+      text: 'Tell me about a time you translated a broad strategic direction into concrete priorities for your team. How did you make it actionable?' },
+
+    // Stakeholder Management
+    { cat: 'Stakeholder Management', sub: 'Stakeholder Management',
+      text: 'Tell me about a time you needed to influence a decision or outcome but had no direct authority over the people involved. How did you approach it?' },
+    { cat: 'Stakeholder Management', sub: 'Stakeholder Management',
+      text: 'Describe a complex stakeholder situation where different parties had conflicting needs. How did you navigate it?' },
+    { cat: 'Stakeholder Management', sub: 'Stakeholder Management',
+      text: 'Give an example of how you built trust with a key stakeholder who was initially sceptical or resistant. What did you do?' },
+
+    // Leading Through Change
+    { cat: 'Leading Through Change', sub: 'Leading Through Change',
+      text: 'Tell me about a significant change you led. What resistance did you encounter, and how did you manage it?' },
+    { cat: 'Leading Through Change', sub: 'Leading Through Change',
+      text: 'Describe a time when you had to maintain team morale and productivity through a period of significant uncertainty or ambiguity.' },
+    { cat: 'Leading Through Change', sub: 'Leading Through Change',
+      text: 'Tell me about a time you had to adapt your leadership style to suit a different context, team, or challenge. What did you change, and why?' },
+  ],
+};
+
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  COMP_GUIDE — Competency reference guide shown in the brief         ║
+// ║  Add one entry per competency sub-label used in QB above            ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+const COMP_GUIDE = {
+  'Integrity': {
+    underuse: 'May avoid difficult truths to maintain harmony. Reluctant to admit mistakes or take personal responsibility. Can be inconsistent between stated values and actual behaviour under pressure.',
+    onTarget: 'Says what they mean and means what they say — even when it is uncomfortable. Takes personal responsibility for mistakes and learns from them. Behaviour does not change based on who is in the room.'
+  },
+  'Customer Focus': {
+    underuse: 'Responds reactively rather than proactively to customer needs. Has a limited understanding of what customers actually value. Can prioritise internal efficiency over customer outcomes.',
+    onTarget: 'Genuinely understands customer needs and acts on them. Goes beyond the brief to create value. Uses customer insight to shape decisions and continuously improve service.'
+  },
+  'Innovation & Improvement': {
+    underuse: 'Sticks to familiar approaches even when they are not working. Tends to be critical of new ideas rather than building on them. Waits to be asked before suggesting improvements.',
+    onTarget: 'Actively looks for better ways of doing things. Experiments with new ideas and learns from failure. Creates an environment where improvement is everyone\'s responsibility.'
+  },
+  'Collaboration': {
+    underuse: 'Tends to work in isolation or within narrow team boundaries. Can prioritise own area\'s success over shared goals. May struggle to build trust with people who are very different from them.',
+    onTarget: 'Builds genuine working relationships across boundaries. Shares information freely and gives credit generously. Finds solutions that work for the whole, not just their own area.'
+  },
+  'Accountability & Results': {
+    underuse: 'Can be quick to attribute failures to external factors. May let obstacles derail progress without escalating or adapting. Inconsistent follow-through on commitments.',
+    onTarget: 'Takes full ownership of outcomes — good or bad. Sets ambitious targets and works persistently to achieve them. Holds self and others to clear commitments without being prompted.'
+  },
+  'Adaptability & Resilience': {
+    underuse: 'Can become rigid when plans change. May need extended time to recover from setbacks. Finds it difficult to perform consistently in ambiguous or rapidly changing situations.',
+    onTarget: 'Adjusts quickly and effectively when circumstances change. Maintains performance and composure under pressure. Uses setbacks as learning opportunities and helps others do the same.'
+  },
+  'Developing Others': {
+    underuse: 'Focuses primarily on immediate task delivery rather than building team capability. Tends to solve problems rather than coach others through them. Can overlook development needs unless formal processes require it.',
+    onTarget: 'Sees developing others as a core leadership responsibility, not an add-on. Gives regular, honest feedback. Designs stretch opportunities intentionally. Creates a team that performs beyond their current roles.'
+  },
+  'Driving Performance': {
+    underuse: 'May avoid difficult performance conversations to preserve relationships. Can allow underperformance to persist too long. Does not clearly connect individual objectives to organisational priorities.',
+    onTarget: 'Sets clear expectations and follows through consistently. Addresses performance issues early and directly. Builds accountability into the team\'s culture, not just formal processes.'
+  },
+  'Strategic Thinking': {
+    underuse: 'Tends to focus on immediate operational issues rather than longer-term implications. Can miss broader trends or patterns. May struggle to connect day-to-day work to the wider strategy.',
+    onTarget: 'Sees beyond the immediate horizon. Identifies patterns and opportunities before they become obvious. Translates strategic intent into clear priorities and actions for the team.'
+  },
+  'Stakeholder Management': {
+    underuse: 'Manages stakeholders reactively — tends to engage only when a problem arises. May struggle to influence without formal authority. Can underestimate the importance of relationships in getting things done.',
+    onTarget: 'Proactively builds a network of relationships at all levels. Listens carefully to different perspectives before seeking alignment. Influences through credibility, not position.'
+  },
+  'Leading Through Change': {
+    underuse: 'Can underestimate the human side of change. May focus on process execution without attending to team morale or concerns. Can be impatient with those who take longer to adapt.',
+    onTarget: 'Plans and leads change with equal attention to the people and the process. Communicates clearly and honestly — even when answers are incomplete. Creates safety for people to raise concerns and adapt at their own pace.'
+  },
+  'Safety': {
+    underuse: 'Treats safety as a compliance obligation rather than a personal value. May not speak up when observing unsafe practices, especially under time pressure.',
+    onTarget: 'Treats safety as non-negotiable — intervenes even when it is inconvenient. Role models safe behaviour consistently and expects the same from colleagues.'
+  },
+  'Quality & Standards': {
+    underuse: 'May cut corners under pressure without flagging the risk. Accepts recurring errors without investigating root causes.',
+    onTarget: 'Maintains standards consistently regardless of pressure. Proactively identifies quality issues and takes action to resolve and prevent them.'
+  },
+  'Teamwork & Reliability': {
+    underuse: 'Can prioritise individual tasks over team needs. May be less flexible when unexpected situations require adapting or covering for others.',
+    onTarget: 'Is dependable — follows through on commitments and adapts willingly when the team needs support. Actively contributes to a supportive team environment.'
+  },
+  'Communication': {
+    underuse: 'Can be unclear or assume shared understanding without checking. May not adjust communication style to suit the audience or situation.',
+    onTarget: 'Communicates clearly and checks for understanding. Listens actively and adapts their style to ensure the message lands. Proactively shares information that helps others do their job.'
+  },
+  'Initiative': {
+    underuse: 'Tends to wait for direction before acting. May notice issues without taking action or raising them. Comfortable operating within clearly defined boundaries.',
+    onTarget: 'Acts without being asked when they see something that needs doing. Raises ideas and concerns constructively. Takes ownership beyond the minimum requirements of their role.'
+  },
+};
+
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  KNOCKOUT DEFAULTS — Recruiter screening criteria                   ║
+// ║  Edit these to match your standard screening requirements           ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+const KO_DEFAULTS = [
+  'Right to work / visa eligibility confirmed?',
+  'Meets minimum qualification or certification requirements?',
+  'Available to start within required timeframe?',
+  'Salary expectations within band?',
+  'Willing to work required shift pattern / location?'
+];
+
+// ══════════════════════════════════════════════════════════════════════
+//  APPLICATION STATE — do not edit below this line unless you know JS
+// ══════════════════════════════════════════════════════════════════════
+const S = { unit: 'unitA', roleType: 'office', mgrType: 'manager', jlIndex: -1, jl: '', role: '', func: '', cand: '', date: '', panel: [], stdCount: 0, assign: {} };
+let pid = 0;
+
+// ── INITIALISE UI FROM CONFIG ────────────────────────────────────────
+function initFromConfig() {
+  // Header
+  document.getElementById('h-title').innerText = 'Interview Panel Guide Builder';
+  document.getElementById('h-sub').innerText = CONFIG.tagline;
+  document.getElementById('logo-placeholder').innerText = CONFIG.company.toUpperCase().substring(0, 8);
+
+  // Business unit buttons
+  document.getElementById('bbtn-a').innerText = CONFIG.unitA.name;
+  document.getElementById('bbtn-b').innerText = CONFIG.unitB.name;
+
+  // Populate job level dropdown
+  const sel = document.getElementById('s-jl');
+  sel.innerHTML = '<option value="">Select level...</option>';
+  CONFIG.jobLevels.forEach((level, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.innerText = level;
+    sel.appendChild(opt);
+  });
+}
+
+// ── BRAND / UNIT ────────────────────────────────────────────────────
+function setBrand(unit) {
+  S.unit = unit;
+  const cfg = unit === 'unitA' ? CONFIG.unitA : CONFIG.unitB;
+  const root = document.documentElement;
+  root.style.setProperty('--primary', cfg.color);
+  root.style.setProperty('--accent', cfg.color);
+  const hdr = document.getElementById('main-header');
+  hdr.style.background = cfg.color;
+  hdr.style.borderBottomColor = cfg.color;
+  document.getElementById('h-sub').innerText = cfg.name + ' — ' + CONFIG.tagline;
+
+  const btnA = document.getElementById('bbtn-a');
+  const btnB = document.getElementById('bbtn-b');
+  if (unit === 'unitA') {
+    btnA.className = 'bbtn unit-a-active';
+    btnB.className = 'bbtn';
+  } else {
+    btnA.className = 'bbtn';
+    btnB.className = 'bbtn unit-b-active';
+  }
+}
+
+function setRoleType(t, btn) {
+  S.roleType = t;
+  document.querySelectorAll('#rbtn-office,#rbtn-frontline').forEach(b => b.className = 'rbtn');
+  btn.className = 'rbtn active';
+}
+
+function setMgrType(t, btn) {
+  S.mgrType = t;
+  document.querySelectorAll('#mbtn-ic,#mbtn-mgr').forEach(b => b.className = 'rbtn');
+  btn.className = 'rbtn active';
+  const hint = document.getElementById('mgr-hint');
+  if (t === 'manager') {
+    hint.innerText = 'Leadership questions will be included in the question bank.';
+  } else {
+    const jlIdx = parseInt(document.getElementById('s-jl').value);
+    const isHighLevel = !isNaN(jlIdx) && jlIdx >= CONFIG.leadershipThresholdIndex;
+    hint.innerText = isHighLevel
+      ? CONFIG.jobLevels[jlIdx] + '+ IC: Leadership questions included as standard for senior roles.'
+      : 'Leadership questions will not be shown for IC roles below ' + (CONFIG.jobLevels[CONFIG.leadershipThresholdIndex] || 'the leadership threshold') + '.';
+  }
+}
+
+// ── STEP NAVIGATION ─────────────────────────────────────────────────
+function goToStep(n) {
+  ['step-setup', 'step-panel', 'step-questions', 'step-brief'].forEach((id, i) => {
+    document.getElementById(id).style.display = i === n - 1 ? 'block' : 'none';
+  });
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('sc' + i).className = 'sc' + (i < n ? ' done' : i === n ? ' active' : '');
+    document.getElementById('sl' + i).className = 'sl' + (i === n ? ' active' : '');
+    if (i < 4) document.getElementById('cn' + i).className = 'conn' + (i < n ? ' done' : '');
+  }
+}
+
+// ── PANEL BUILDER ────────────────────────────────────────────────────
+function goToPanel() {
+  const jlRaw = document.getElementById('s-jl').value;
+  const role = document.getElementById('s-role').value.trim();
+  if (jlRaw === '') { alert('Please select a Job Level.'); return; }
+  if (!role) { alert('Please enter a Role Title.'); return; }
+
+  const jlIdx = parseInt(jlRaw);
+  S.jlIndex = jlIdx;
+  S.jl = CONFIG.jobLevels[jlIdx];
+  S.role = role;
+  S.func = document.getElementById('s-func').value.trim();
+  S.cand = '';
+  S.date = '';
+
+  const m = MATRIX[jlIdx];
+  S.stdCount = m.total;
+  S.panel = m.panel.map(p => ({
+    id: ++pid,
+    role: p.role,
+    name: '',
+    focus: p.focus,
+    bbi: p.bbiTarget,
+    rec: p.isRecruiter
+  }));
+  renderPanel();
+  goToStep(2);
+}
+
+function renderPanel() {
+  document.getElementById('panel-title').innerText = `Interview Panel — ${S.jl}  (Standard: ${S.stdCount} interviewers)`;
+  const tbody = document.getElementById('panel-body');
+  tbody.innerHTML = '';
+  S.panel.forEach((p, i) => {
+    const tr = document.createElement('tr');
+    tr.dataset.id = p.id;
+    tr.innerHTML = `<td class="pnum">${i + 1}</td>
+      <td><input type="text" value="${p.role}" onchange="upField(${p.id},'role',this.value)" style="min-width:160px"></td>
+      <td><input type="text" value="${p.name}" placeholder="Enter name..." onchange="upField(${p.id},'name',this.value)" style="min-width:140px"></td>
+      <td><span class="fbadge${p.rec ? ' rec' : ''}">${p.focus}</span></td>
+      <td><button class="btn-del" onclick="delRow(${p.id})">&#x2715;</button></td>`;
+    tbody.appendChild(tr);
+  });
+  checkWarn();
+}
+
+function upField(id, f, v) { const p = S.panel.find(x => x.id === id); if (p) p[f] = v; }
+
+function addRow() {
+  S.panel.push({ id: ++pid, role: 'Additional Interviewer', name: '', focus: 'Questions to be assigned', bbi: 2, rec: false });
+  renderPanel();
+}
+
+function delRow(id) {
+  S.panel = S.panel.filter(p => p.id !== id);
+  renderPanel();
+}
+
+function checkWarn() {
+  const w = document.getElementById('warn-panel');
+  const n = S.panel.length, s = S.stdCount;
+  if (n !== s) {
+    w.className = 'warn on';
+    const d = n - s;
+    document.getElementById('warn-text').innerText = `Standard for ${S.jl} is ${s} interviewers. You currently have ${n} (${d > 0 ? '+' + d : d} from standard).`;
+  } else { w.className = 'warn'; }
+}
+
+// ── QUESTION ASSIGNMENT ──────────────────────────────────────────────
+function goToQuestions() {
+  document.querySelectorAll('#panel-body tr').forEach(tr => {
+    const id = parseInt(tr.dataset.id);
+    const inp = tr.querySelectorAll('input');
+    const p = S.panel.find(x => x.id === id);
+    if (p && inp[0]) p.role = inp[0].value;
+    if (p && inp[1]) p.name = inp[1].value;
+  });
+  S.panel.forEach(p => {
+    if (!S.assign[p.id]) S.assign[p.id] = { questions: [], koChecked: [], koCustom: [], freeform: '' };
+  });
+  renderAssignment();
+  goToStep(3);
+}
+
+function getBanks() {
+  const unit = S.unit;
+  const t = S.roleType;
+  const isHighLevel = S.jlIndex >= CONFIG.leadershipThresholdIndex;
+  const showLeadership = S.mgrType === 'manager' || isHighLevel;
+  let banks = [];
+
+  if (t === 'frontline') {
+    const src = unit === 'unitA' ? QB.unitA_frontline : QB.unitB_frontline;
+    const cats = [...new Set(src.map(q => q.cat))];
+    cats.forEach(c => banks.push({ label: c, qs: src.filter(q => q.cat === c) }));
+  } else {
+    if (showLeadership) {
+      const lc = [...new Set(QB.leadership.map(q => q.cat))];
+      lc.forEach(c => banks.push({ label: c, qs: QB.leadership.filter(q => q.cat === c), hasSubs: true }));
+    }
+    const officeBank = unit === 'unitA' ? QB.unitA_office : QB.unitB_office;
+    const oc = [...new Set(officeBank.map(q => q.cat))];
+    oc.forEach(c => banks.push({ label: c, qs: officeBank.filter(q => q.cat === c), hasSubs: true }));
+  }
+  return banks;
+}
+
+function renderAssignment() {
+  const tabs = document.getElementById('itabs'), panels = document.getElementById('ipanels');
+  tabs.innerHTML = '';
+  panels.innerHTML = '';
+  const banks = getBanks();
+
+  S.panel.forEach((p, i) => {
+    const name = p.name || p.role, isFirst = i === 0;
+    const tab = document.createElement('button');
+    tab.id = `itab-${p.id}`;
+    tab.className = `itab${p.rec ? ' rec-tab' : ''}${isFirst ? ' active' : ''}`;
+    tab.innerText = name;
+    tab.onclick = () => switchTab(p.id);
+    tabs.appendChild(tab);
+
+    const div = document.createElement('div');
+    div.id = `ipanel-${p.id}`;
+    div.className = `ipanel${isFirst ? ' active' : ''}`;
+    const a = S.assign[p.id];
+    const cnt = a.questions.length;
+    const met = p.bbi > 0 && cnt >= p.bbi;
+
+    div.innerHTML = `
+      <div class="iheader">
+        <div><div style="font-size:15px;font-weight:700">${name}</div><div style="font-size:12px;color:#999;margin-top:1px">${p.role}</div></div>
+        <span class="irtag${p.rec ? ' rec' : ''}">${p.rec ? 'Recruiter Screen' : 'Panel Interview'}</span>
+        ${p.bbi > 0 ? `<span class="bbi-badge${met ? ' met' : ''}" id="bbi-${p.id}">${cnt}/${p.bbi} BBI assigned</span>` : ''}
+      </div>
+      ${p.rec ? renderKO(p.id) : renderQBank(p.id, banks)}
+      <div class="freeform-sec">
+        <h4>Additional Instructions / Free-form Questions</h4>
+        <textarea placeholder="Add specific instructions, context, or custom questions for this interviewer..." oninput="S.assign[${p.id}].freeform=this.value">${a.freeform}</textarea>
+      </div>`;
+    panels.appendChild(div);
+  });
+}
+
+function renderKO(pid) {
+  const a = S.assign[pid];
+  const items = KO_DEFAULTS.map((q, i) => `
+    <div class="ko-item">
+      <input type="checkbox" id="ko-${pid}-${i}" ${a.koChecked.includes(i) ? 'checked' : ''} onchange="togKO(${pid},${i},this.checked)">
+      <label for="ko-${pid}-${i}">${q}</label>
+    </div>`).join('');
+  return `<div class="ko-section">
+    <h4>&#128269; Knockout / Screening Criteria</h4>
+    <p style="font-size:12px;color:#aaa;margin:-8px 0 12px">Select the criteria relevant to this role. Candidates must pass all selected criteria to proceed.</p>
+    ${items}
+    <div class="ko-add">
+      <input type="text" id="ko-inp-${pid}" placeholder="Add custom knockout question...">
+      <button class="btn btn-s" onclick="addKO(${pid})" style="font-size:12px;padding:8px 12px;white-space:nowrap">+ Add</button>
+    </div>
+    <div id="ko-custom-${pid}"></div>
+  </div>`;
+}
+
+function renderQBank(pid, banks) {
+  if (!banks.length) return '<p style="color:#bbb;font-size:13px">No questions available for this selection.</p>';
+  const a = S.assign[pid];
+  const acc = banks.map((b, bi) => {
+    let lastSub = null;
+    const items = b.qs.map((q, qi) => {
+      const id = `qc-${pid}-${bi}-${qi}`, val = encodeURIComponent(q.text);
+      let subHdr = '';
+      if (b.hasSubs && q.sub && q.sub !== lastSub) {
+        lastSub = q.sub;
+        subHdr = `<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#888;padding:10px 7px 4px;margin-top:4px;border-top:1px solid #f0f0f0;letter-spacing:.5px">${q.sub}</div>`;
+      }
+      return `${subHdr}<div class="qq">
+        <input type="checkbox" id="${id}" value="${val}" ${a.questions.includes(val) ? 'checked' : ''} onchange="togQ(${pid},this.value,this.checked)">
+        <label for="${id}">${q.text}</label>
+      </div>`;
+    }).join('');
+    return `<div class="qcat">
+      <div class="qcat-hdr" onclick="this.nextElementSibling.classList.toggle('open')"><span>${b.label}<span id="cat-tag-${pid}-${bi}"></span></span><span style="color:#ddd;font-size:11px">&#9660;</span></div>
+      <div class="qcat-body">${items}</div>
+    </div>`;
+  }).join('');
+  return `<div style="margin-bottom:8px"><p style="font-size:12px;color:#aaa;margin:0 0 10px">Select questions to assign to this interviewer:</p>${acc}</div>`;
+}
+
+function switchTab(id) {
+  S.panel.forEach(p => {
+    const t = document.getElementById(`itab-${p.id}`), pn = document.getElementById(`ipanel-${p.id}`);
+    const on = p.id === id;
+    if (t) t.className = t.className.replace(' active', '') + (on ? ' active' : '');
+    if (pn) pn.className = `ipanel${on ? ' active' : ''}`;
+  });
+}
+
+function refreshCategoryTags() {
+  const banks = getBanks();
+  S.panel.forEach(p => {
+    if (p.rec) return;
+    banks.forEach((b, bi) => {
+      const tagEl = document.getElementById(`cat-tag-${p.id}-${bi}`);
+      if (!tagEl) return;
+      const bankVals = b.qs.map(q => encodeURIComponent(q.text));
+      const usedBy = [];
+      S.panel.forEach(other => {
+        if (other.id === p.id || other.rec) return;
+        const oa = S.assign[other.id];
+        if (!oa) return;
+        const count = oa.questions.filter(v => bankVals.includes(v)).length;
+        if (count > 0) usedBy.push({ name: other.name || other.role, count });
+      });
+      if (usedBy.length) {
+        const total = usedBy.reduce((s, u) => s + u.count, 0);
+        const names = usedBy.map(u => u.name).join(', ');
+        tagEl.innerHTML = `<span style="font-size:10px;background:#fff3cd;color:#856404;border:1px solid #ffc107;padding:2px 8px;border-radius:10px;font-weight:700;margin-left:8px;white-space:nowrap">&#9888; ${total} used by ${names}</span>`;
+      } else {
+        tagEl.innerHTML = '';
+      }
+    });
+  });
+}
+
+function togQ(pid, val, checked) {
+  const a = S.assign[pid];
+  if (checked) { if (!a.questions.includes(val)) a.questions.push(val); }
+  else a.questions = a.questions.filter(v => v !== val);
+  updateBBI(pid);
+  refreshDuplicates();
+  refreshCategoryTags();
+}
+
+function refreshDuplicates() {
+  const owned = {};
+  S.panel.forEach(p => {
+    S.assign[p.id].questions.forEach(val => { owned[val] = p.id; });
+  });
+  S.panel.forEach(p => {
+    const el = document.getElementById(`ipanel-${p.id}`);
+    if (!el) return;
+    el.querySelectorAll('.qq input[type=checkbox]').forEach(cb => {
+      const v = cb.value;
+      const takenBy = owned[v];
+      const tag = cb.parentElement.querySelector('.taken-tag-unused');
+      if (takenBy && takenBy !== p.id) {
+        cb.disabled = true;
+        const ownerName = S.panel.find(x => x.id === takenBy)?.name || S.panel.find(x => x.id === takenBy)?.role || 'another interviewer';
+        if (!tag) {
+          const t = document.createElement('span');
+          t.className = 'taken-tag';
+          t.innerText = ` — already assigned to ${ownerName}`;
+          cb.parentElement.querySelector('label').appendChild(t);
+        } else {
+          tag.innerText = ` — already assigned to ${ownerName}`;
+        }
+        cb.parentElement.style.opacity = '0.5';
+      } else {
+        cb.disabled = false;
+        if (tag) tag.remove();
+        cb.parentElement.style.opacity = '1';
+      }
+    });
+  });
+}
+
+function updateBBI(pid) {
+  const p = S.panel.find(x => x.id === pid), a = S.assign[pid], el = document.getElementById(`bbi-${pid}`);
+  if (el && p && p.bbi > 0) {
+    const c = a.questions.length, met = c >= p.bbi;
+    el.innerText = `${c}/${p.bbi} BBI assigned`;
+    el.className = `bbi-badge${met ? ' met' : ''}`;
+  }
+}
+
+function togKO(pid, idx, checked) {
+  const a = S.assign[pid];
+  if (checked) { if (!a.koChecked.includes(idx)) a.koChecked.push(idx); }
+  else a.koChecked = a.koChecked.filter(i => i !== idx);
+}
+
+function addKO(pid) {
+  const inp = document.getElementById(`ko-inp-${pid}`), txt = inp.value.trim();
+  if (!txt) return;
+  S.assign[pid].koCustom.push(txt);
+  inp.value = '';
+  const list = document.getElementById(`ko-custom-${pid}`);
+  const d = document.createElement('div');
+  d.className = 'ko-custom-item';
+  d.innerHTML = `<input type="checkbox" checked style="transform:scale(1.1);accent-color:#e65100;flex-shrink:0;margin-top:2px"><label style="font-size:13px;color:#c65c00">${txt}</label>`;
+  list.appendChild(d);
+}
+
+// ── ASSIGNMENT WARNING MODAL ─────────────────────────────────────────
+function generateBrief() {
+  const issues = [];
+  S.panel.forEach(p => {
+    if (p.rec) return;
+    const a = S.assign[p.id];
+    const name = p.name || p.role;
+    if (!a || a.questions.length === 0) {
+      issues.push({ name, msg: `No questions assigned`, level: 'error' });
+    } else if (p.bbi > 0 && a.questions.length < p.bbi) {
+      issues.push({ name, msg: `${a.questions.length} of ${p.bbi} recommended questions assigned`, level: 'warn' });
+    }
+  });
+  if (issues.length) {
+    const hasErrors = issues.some(i => i.level === 'error');
+    const rows = issues.map(i => `<div style="display:flex;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px solid #f0f0f0">
+      <span style="font-size:16px">${i.level === 'error' ? '❌' : '⚠️'}</span>
+      <div><strong>${i.name}</strong><br><span style="font-size:13px;color:#666">${i.msg}</span></div>
+    </div>`).join('');
+    document.getElementById('modal-body').innerHTML = rows;
+    document.getElementById('modal-proceed').style.display = hasErrors ? 'none' : 'inline-block';
+    document.getElementById('modal-title').innerText = hasErrors ? 'Questions Not Assigned' : 'Incomplete Question Assignment';
+    document.getElementById('modal-footer-note').innerText = hasErrors
+      ? 'Please go back and assign at least one question to each panel member before generating the brief.'
+      : 'Some interviewers have fewer questions than recommended. You can proceed, but consider assigning more.';
+    document.getElementById('warn-modal').style.display = 'flex';
+    return;
+  }
+  doGenerateBrief();
+}
+
+function closeModal() { document.getElementById('warn-modal').style.display = 'none'; }
+function proceedAnyway() { closeModal(); doGenerateBrief(); }
+
+// ── GENERATE BRIEF ───────────────────────────────────────────────────
+function doGenerateBrief() {
+  const unitCfg = S.unit === 'unitA' ? CONFIG.unitA : CONFIG.unitB;
+  document.getElementById('b-brand').innerText = unitCfg.name.toUpperCase();
+  document.getElementById('b-role').innerText = `${S.role}${S.jl ? ' — ' + S.jl : ''}`;
+  document.getElementById('b-cand').innerText = S.cand ? `Candidate: ${S.cand}` : '';
+  document.getElementById('b-date').innerText = S.date ? `Interview Date: ${fmtDate(S.date)}` : '';
+  document.getElementById('b-func').innerText = S.func ? `Function: ${S.func}` : '';
+
+  const ns = S.panel.length !== S.stdCount;
+  const nsEl = document.getElementById('b-ns-warn');
+  if (ns) {
+    nsEl.style.display = 'flex';
+    const d = S.panel.length - S.stdCount;
+    document.getElementById('b-ns-text').innerText = `Standard for ${S.jl} is ${S.stdCount} interviewers. This process has ${S.panel.length} (${d > 0 ? '+' + d : d} from standard).`;
+  } else nsEl.style.display = 'none';
+
+  // Overview table
+  const ov = document.getElementById('b-overview');
+  ov.innerHTML = `<tr><th>#</th><th>Interviewer</th><th>Role</th><th>Focus</th></tr>` +
+    S.panel.map((p, i) => `<tr><td>${i + 1}</td><td>${p.name || '<em style="color:#bbb">TBC</em>'}</td><td>${p.role}</td><td>${p.focus}</td></tr>`).join('');
+
+  // Sections
+  const secs = document.getElementById('b-sections');
+  secs.innerHTML = '';
+  S.panel.forEach((p, i) => {
+    const a = S.assign[p.id] || { questions: [], koChecked: [], koCustom: [], freeform: '' };
+    const name = p.name || p.role;
+    const sec = document.createElement('div');
+    sec.className = `bsection${p.rec ? ' rec-sec' : ''}`;
+    let qhtml = '';
+
+    if (p.rec) {
+      const allKO = [...a.koChecked.map(idx => KO_DEFAULTS[idx]), ...a.koCustom];
+      if (allKO.length) {
+        qhtml += `<p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#e65100;letter-spacing:.5px;margin-bottom:10px">Screening Criteria (Knockout)</p>
+        <p style="font-size:13px;color:#888;margin:-4px 0 14px">Confirm each criterion with the candidate. Any fail should be discussed with the Hiring Manager before proceeding.</p>
+        <ol style="margin:0;padding-left:20px">`;
+        allKO.forEach(q => { qhtml += `<li style="font-size:14px;color:#333;padding:6px 0;border-bottom:1px solid #f0f0f0">${q}</li>`; });
+        qhtml += `</ol>`;
+      } else {
+        qhtml = `<p style="color:#bbb;font-style:italic;font-size:13px">No knockout criteria selected.</p>`;
+      }
+    } else {
+      if (a.questions.length) {
+        qhtml += `<p style="font-size:11px;color:#888;margin:0 0 14px;line-height:1.6">
+          Use the <strong>STARR</strong> framework to probe responses &mdash; <em>Situation, Task, Action, Result, Reflection</em>.
+          Listen for specific examples and avoid accepting hypothetical answers. Take your own notes during the interview.
+        </p>
+        <ol style="margin:0;padding-left:20px">`;
+        a.questions.forEach(val => {
+          const q = findQ(val);
+          const cat = q ? q.cat : '';
+          const sub = q ? q.sub : '';
+          const label = sub ? `${cat} — ${sub}` : cat;
+          qhtml += `<li style="padding:10px 0;border-bottom:1px solid #f0f0f0">
+            ${label ? `<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--primary);margin-bottom:4px">${label}</div>` : ''}
+            <div style="font-size:14px;color:#222;font-weight:500;line-height:1.5">${decodeURIComponent(val)}</div>
+          </li>`;
+        });
+        qhtml += `</ol>`;
+
+        // Competency guide — unique subs only
+        const subs = [...new Set(a.questions.map(v => { const q = findQ(v); return q && q.sub ? q.sub : null; }).filter(Boolean))];
+        if (subs.length) {
+          qhtml += `<div style="margin-top:20px;border-top:2px solid #f0f0f0;padding-top:16px;page-break-inside:avoid">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#888;margin-bottom:12px">Competency Reference Guide</div>`;
+          subs.forEach(sub => {
+            const g = COMP_GUIDE[sub];
+            if (!g) return;
+            qhtml += `<div style="margin-bottom:12px;border:1px solid #e8e8e8;border-radius:6px;overflow:hidden">
+              <div style="background:#f7f7f7;padding:8px 12px;font-size:12px;font-weight:700;color:#333;border-bottom:1px solid #e8e8e8">${sub}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;font-size:12px">
+                <div style="padding:10px 12px;border-right:1px solid #e8e8e8">
+                  <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#e53935;letter-spacing:.5px;margin-bottom:5px">&#9888; Potential Underuse</div>
+                  <div style="color:#555;line-height:1.6">${g.underuse}</div>
+                </div>
+                <div style="padding:10px 12px">
+                  <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#2e7d32;letter-spacing:.5px;margin-bottom:5px">&#10003; On Target</div>
+                  <div style="color:#555;line-height:1.6">${g.onTarget}</div>
+                </div>
+              </div>
+            </div>`;
+          });
+          qhtml += `</div>`;
+        }
+      } else {
+        qhtml = `<p style="color:#bbb;font-style:italic;font-size:13px">No questions assigned.</p>`;
+      }
+    }
+
+    if (a.freeform) {
+      qhtml += `<div class="bfreeform"><h5>Additional Instructions / Custom Questions</h5><p>${a.freeform}</p></div>`;
+    }
+
+    sec.innerHTML = `<div class="bsec-hdr">
+      <div><div class="bname">${name}</div><div class="brole">${p.role} &middot; ${p.focus}</div></div>
+      <span style="font-size:11px;color:#bbb;font-weight:700">INTERVIEWER ${i + 1} OF ${S.panel.length}</span>
+    </div>${qhtml}`;
+    secs.appendChild(sec);
+  });
+
+  buildEmail(ns);
+  goToStep(4);
+}
+
+function buildEmail(ns) {
+  const unitCfg = S.unit === 'unitA' ? CONFIG.unitA : CONFIG.unitB;
+  const L = [];
+  L.push(`INTERVIEW PANEL BRIEF — ${S.role.toUpperCase()}${S.jl ? ' (' + S.jl + ')' : ''}`);
+  L.push(`${CONFIG.company} — ${unitCfg.name}${S.func ? ' — ' + S.func : ''}`);
+  if (S.cand) L.push(`Candidate: ${S.cand}`);
+  if (S.date) L.push(`Date: ${fmtDate(S.date)}`);
+  L.push('');
+  L.push('INTERVIEW PANEL:');
+  S.panel.forEach((p, i) => {
+    L.push(`  ${i + 1}. ${p.name || '(Name TBC)'} — ${p.role}`);
+    L.push(`     Focus: ${p.focus}`);
+  });
+  if (ns) {
+    L.push('');
+    L.push(`\u26a0 NON-STANDARD PANEL: This process has ${S.panel.length} interviewers. Standard for ${S.jl} is ${S.stdCount}. Please ensure this has been agreed with your Recruiter / HR Partner.`);
+  }
+  L.push('');
+  L.push('Please find the full Interview Guide attached as a PDF.');
+  L.push('');
+  L.push('Key reminders for all panel members:');
+  L.push('  \u2022 Questions are designed to elicit a STARR response (Situation, Task, Action, Result, Reflection)');
+  L.push('  \u2022 Please avoid duplicating questions asked by other panel members');
+  L.push('  \u2022 Submit your feedback within 48 hours of your interview');
+  L.push('  \u2022 Share your recommendation with the Hiring Manager immediately after your interview');
+  L.push('  \u2022 This document is confidential \u2014 for internal use only');
+  S.emailBody = L.join('\n');
+  document.getElementById('email-box').innerText = S.emailBody;
+}
+
+function openOutlook() {
+  const subject = `Interview Panel Brief — ${S.role}${S.jl ? ' (' + S.jl + ')' : ''}`;
+  const body = S.emailBody || '';
+  const a = document.createElement('a');
+  a.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  a.target = '_top';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function printBrief() {
+  const briefEl = document.getElementById('step-brief');
+  const headerEl = document.querySelector('header');
+  const w = window.open('', '_blank', 'width=900,height=700');
+  w.document.write(`<!DOCTYPE html><html><head><title>Interview Panel Brief \u2014 ${S.role}</title>
+    <style>
+      body{font-family:Helvetica Neue,Helvetica,Arial,sans-serif;margin:0;padding:20px;color:#333;}
+      @media print{button{display:none!important;}}
+    </style>
+  </head><body>`);
+  if (headerEl) w.document.write(headerEl.outerHTML);
+  w.document.write(briefEl.innerHTML);
+  w.document.write('</body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(() => w.print(), 500);
+}
+
+function resetTool() {
+  S.unit = 'unitA';
+  S.jlIndex = -1;
+  S.jl = '';
+  S.role = '';
+  S.func = '';
+  S.cand = '';
+  S.date = '';
+  S.roleType = 'office';
+  S.mgrType = 'manager';
+  S.panel = [];
+  S.stdCount = 0;
+  S.assign = {};
+  pid = 0;
+
+  document.getElementById('s-jl').value = '';
+  document.getElementById('s-role').value = '';
+  document.getElementById('s-func').value = '';
+
+  setBrand('unitA');
+
+  document.querySelectorAll('.rbtn').forEach(b => b.className = 'rbtn');
+  const officeBtn = document.getElementById('rbtn-office');
+  if (officeBtn) officeBtn.classList.add('active');
+
+  document.getElementById('mbtn-ic').className = 'rbtn';
+  document.getElementById('mbtn-mgr').className = 'rbtn active';
+
+  goToStep(1);
+}
+
+function findQ(val) {
+  const text = decodeURIComponent(val);
+  const all = [
+    ...QB.unitA_office,
+    ...QB.unitB_office,
+    ...QB.unitA_frontline,
+    ...QB.unitB_frontline,
+    ...QB.leadership,
+  ];
+  return all.find(q => q.text === text) || null;
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+// ── BOOT ────────────────────────────────────────────────────────────
+initFromConfig();
+setBrand('unitA');
+</script>
+</body>
+</html>
